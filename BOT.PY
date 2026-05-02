@@ -115,3 +115,19 @@ if __name__ == '__main__':
     app = Application.builder().token(TOKEN).build()
     app.add_handler(MessageHandler(filters.AUDIO | filters.Document.ALL, convertir_a_mp3))
     app.run_polling(drop_pending_updates=True)
+import http.server
+import socketserver
+import threading
+
+def run_server():
+    # Esto crea un servidor web básico para engañar a Render
+    PORT = int(os.environ.get("PORT", 8080))
+    handler = http.server.SimpleHTTPRequestHandler
+    with socketserver.TCPServer(("", PORT), handler) as httpd:
+        httpd.serve_forever()
+
+# Iniciar el servidor en un hilo aparte antes de la última línea del bot
+threading.Thread(target=run_server, daemon=True).start()
+
+# Asegúrese de que esta sea la última línea de su código:
+app.run_polling(drop_pending_updates=True)
